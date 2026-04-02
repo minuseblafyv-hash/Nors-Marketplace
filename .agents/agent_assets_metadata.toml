@@ -1,0 +1,44 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "dLtG1KXeLcth5edO7ZtJw"
+uri = "file://artifacts/nors/public/products/mouse-1.png"
+type = "image"
+title = "gaming mouse product photography"
+
+[[generated]]
+id = "xM_TGqWGC3ClPxtomuAUs"
+uri = "file://artifacts/nors/public/products/mouse-2.png"
+type = "image"
+title = "razer gaming mouse"
+
+[[generated]]
+id = "pmM5syz_v3C7ZFgogt5SR"
+uri = "file://artifacts/nors/public/products/keyboard-1.png"
+type = "image"
+title = "mechanical keyboard TKL"
+
+[[generated]]
+id = "47bIVymDnAswTuS41pqBC"
+uri = "file://artifacts/nors/public/products/headset-1.png"
+type = "image"
+title = "gaming headset red accents"
+
+[[generated]]
+id = "pyGlc5VziQY9f2NN7wpaR"
+uri = "file://artifacts/nors/public/products/mouse-3.png"
+type = "image"
+title = "white lightweight gaming mouse"
+
+[[generated]]
+id = "sn6NZFrC2Z574SUKD5T1T"
+uri = "file://artifacts/nors/public/products/mouse-4.png"
+type = "image"
+title = "ergonomic esports mouse"
+
+[[generated]]
+id = "AGkJ73tj8mcCe9NaPggEA"
+uri = "file://artifacts/nors/public/hero-bg.png"
+type = "image"
+title = "premium gaming setup hero"
