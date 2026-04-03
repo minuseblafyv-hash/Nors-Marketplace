@@ -27,7 +27,7 @@ const defaultForm: ProductForm = {
 };
 
 function AdminProductsInner() {
-  const { data: products, isLoading } = useListProducts({ params: {} });
+  const { data: products, isLoading } = useListProducts();
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
   const deleteProduct = useDeleteProduct();

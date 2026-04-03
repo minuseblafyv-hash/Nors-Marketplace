@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useSearch } from "wouter";
+import { useSearch, useLocation } from "wouter";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
@@ -10,7 +10,7 @@ import { useListProducts } from "@workspace/api-client-react";
 import { Search } from "lucide-react";
 
 const CATEGORIES = [
-  { value: "all", label: "Все" },
+  { value: "all", label: "Все девайсы" },
   { value: "mice", label: "Мыши" },
   { value: "keyboards", label: "Клавиатуры" },
   { value: "audio", label: "Аудио" },
@@ -19,30 +19,55 @@ const CATEGORIES = [
 
 export default function Devices() {
   const search = useSearch();
+  const [, setLocation] = useLocation();
   const params = new URLSearchParams(search);
-  const initialCategory = params.get("category") || "all";
-  const initialSearch = params.get("search") || "";
 
-  const [activeCategory, setActiveCategory] = useState(initialCategory);
-  const [searchQuery, setSearchQuery] = useState(initialSearch);
-  const [appliedSearch, setAppliedSearch] = useState(initialSearch);
+  const [activeCategory, setActiveCategory] = useState(params.get("category") || "all");
+  const [searchQuery, setSearchQuery] = useState(params.get("search") || "");
+  const [appliedSearch, setAppliedSearch] = useState(params.get("search") || "");
 
   useEffect(() => {
     const p = new URLSearchParams(search);
     setActiveCategory(p.get("category") || "all");
-    setAppliedSearch(p.get("search") || "");
-    setSearchQuery(p.get("search") || "");
+    const s = p.get("search") || "";
+    setAppliedSearch(s);
+    setSearchQuery(s);
   }, [search]);
 
+  // Всегда запрашиваем только type=device
   const queryParams: Record<string, string> = { type: "device" };
   if (activeCategory !== "all") queryParams.category = activeCategory;
   if (appliedSearch) queryParams.search = appliedSearch;
 
-  const { data: products, isLoading } = useListProducts({ params: queryParams });
+  const { data: allProducts, isLoading } = useListProducts(queryParams);
+
+  // Фильтруем б/у — они идут в маркетплейс, не сюда
+  const products = (allProducts ?? []).filter((p) => !p.isUserAd);
+
+  function handleCategoryClick(value: string) {
+    setActiveCategory(value);
+    const newParams = new URLSearchParams();
+    if (value !== "all") newParams.set("category", value);
+    if (appliedSearch) newParams.set("search", appliedSearch);
+    const qs = newParams.toString();
+    setLocation(qs ? `/devices?${qs}` : "/devices");
+  }
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
     setAppliedSearch(searchQuery);
+    const newParams = new URLSearchParams();
+    if (activeCategory !== "all") newParams.set("category", activeCategory);
+    if (searchQuery) newParams.set("search", searchQuery);
+    const qs = newParams.toString();
+    setLocation(qs ? `/devices?${qs}` : "/devices");
+  }
+
+  function handleReset() {
+    setActiveCategory("all");
+    setAppliedSearch("");
+    setSearchQuery("");
+    setLocation("/devices");
   }
 
   return (
@@ -52,6 +77,7 @@ export default function Devices() {
         <div className="container mx-auto px-4 md:px-6 py-10">
           <h1 className="text-4xl font-bold mb-8">Девайсы</h1>
 
+          {/* Фильтры */}
           <div className="flex flex-col md:flex-row gap-4 mb-8">
             <div className="flex gap-2 flex-wrap">
               {CATEGORIES.map((cat) => (
@@ -59,7 +85,7 @@ export default function Devices() {
                   key={cat.value}
                   variant={activeCategory === cat.value ? "default" : "outline"}
                   className="rounded-full"
-                  onClick={() => setActiveCategory(cat.value)}
+                  onClick={() => handleCategoryClick(cat.value)}
                   data-testid={`btn-category-${cat.value}`}
                 >
                   {cat.label}
@@ -74,7 +100,7 @@ export default function Devices() {
                   placeholder="Поиск..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 rounded-full w-64"
+                  className="pl-9 rounded-full w-56"
                   data-testid="input-devices-search"
                 />
               </div>
@@ -84,6 +110,7 @@ export default function Devices() {
             </form>
           </div>
 
+          {/* Товары */}
           {isLoading ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {Array.from({ length: 8 }).map((_, i) => (
@@ -94,21 +121,21 @@ export default function Devices() {
                 </div>
               ))}
             </div>
-          ) : products && products.length > 0 ? (
+          ) : products.length > 0 ? (
             <>
-              <p className="text-sm text-muted-foreground mb-4">{products.length} товаров найдено</p>
+              <p className="text-sm text-muted-foreground mb-4">{products.length} товаров</p>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {products.filter(p => !p.isUserAd).map((product, i) => (
+                {products.map((product, i) => (
                   <ProductCard key={product.id} product={product} index={i} />
                 ))}
               </div>
             </>
           ) : (
             <div className="text-center py-20">
-              <p className="text-lg text-muted-foreground">Товары не найдены</p>
+              <p className="text-lg text-muted-foreground mb-4">Товары не найдены</p>
               <Button
-                className="mt-4 rounded-full"
-                onClick={() => { setActiveCategory("all"); setAppliedSearch(""); setSearchQuery(""); }}
+                className="rounded-full"
+                onClick={handleReset}
                 data-testid="btn-reset-filters"
               >
                 Сбросить фильтры

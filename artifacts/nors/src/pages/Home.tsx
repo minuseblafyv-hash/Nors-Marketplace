@@ -16,7 +16,7 @@ import { useListProducts } from "@workspace/api-client-react";
 const CATEGORIES = [
   { name: "Мыши", icon: Mouse, href: "/devices?category=mice" },
   { name: "Клавиатуры", icon: Keyboard, href: "/devices?category=keyboards" },
-  { name: "Гарнитуры", icon: Headphones, href: "/devices?category=audio" },
+  { name: "Аудио", icon: Headphones, href: "/devices?category=audio" },
   { name: "Наушники", icon: Headphones, href: "/devices?category=audio" },
   { name: "Коврики", icon: ShieldAlert, href: "/devices?category=other" },
   { name: "Микрофоны", icon: Mic, href: "/devices?category=audio" },
@@ -27,28 +27,25 @@ const CATEGORIES = [
 export default function Home() {
   const [, setLocation] = useLocation();
 
-  const { data: devices, isLoading: devicesLoading } = useListProducts({
-    params: { type: "device" },
-  });
+  // devices = type:device, НЕ б/у
+  const { data: allDevices, isLoading: devicesLoading } = useListProducts({ type: "device" });
+  // fashion = type:fashion, НЕ б/у
+  const { data: allFashion, isLoading: fashionLoading } = useListProducts({ type: "fashion" });
 
-  const { data: fashionItems, isLoading: fashionLoading } = useListProducts({
-    params: { type: "fashion" },
-  });
+  const featuredDevices = (allDevices ?? []).filter((p) => !p.isUserAd).slice(0, 6);
+  const featuredFashion = (allFashion ?? []).filter((p) => !p.isUserAd).slice(0, 3);
 
-  const { data: userAds } = useListProducts({
-    params: { type: "user_ad" },
-  });
-
-  const featuredDevices = (devices ?? []).filter((p) => !p.isUserAd).slice(0, 6);
-  const featuredFashion = (fashionItems ?? []).slice(0, 3);
-  const ads = (userAds ?? []).filter((p) => p.isUserAd).slice(0, 4);
+  // б/у товары из обеих категорий
+  const userAdsDevices = (allDevices ?? []).filter((p) => p.isUserAd);
+  const userAdsFashion = (allFashion ?? []).filter((p) => p.isUserAd);
+  const userAds = [...userAdsDevices, ...userAdsFashion].slice(0, 4);
 
   return (
     <div className="min-h-screen flex flex-col selection:bg-primary/20 selection:text-primary">
       <Header />
 
       <main className="flex-1">
-        {/* Hero Section */}
+        {/* Hero */}
         <section className="relative pt-32 pb-20 md:pt-48 md:pb-32 overflow-hidden">
           <div className="absolute inset-0 z-0">
             <div className="absolute inset-0 bg-background/80 dark:bg-background/90 z-10 backdrop-blur-[2px]" />
@@ -81,16 +78,16 @@ export default function Home() {
                 <motion.p
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.1, ease: "easeOut" }}
+                  transition={{ duration: 0.7, delay: 0.1 }}
                   className="text-lg md:text-xl text-muted-foreground max-w-2xl leading-relaxed"
                 >
-                  Премиальные девайсы для профессионалов. Бескомпромиссное качество, быстрая доставка по всей России и уверенность в каждом клике.
+                  Премиальные девайсы для профессионалов. Бескомпромиссное качество, быстрая доставка по всей России.
                 </motion.p>
 
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}
+                  transition={{ duration: 0.7, delay: 0.2 }}
                   className="flex flex-wrap items-center gap-4 pt-2"
                 >
                   <Button
@@ -117,7 +114,7 @@ export default function Home() {
               <motion.div
                 initial={{ opacity: 0, scale: 0.95, x: 20 }}
                 animate={{ opacity: 1, scale: 1, x: 0 }}
-                transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
+                transition={{ duration: 0.8, delay: 0.3 }}
                 className="lg:col-span-5 flex justify-center lg:justify-end"
               >
                 <OrderTracking />
@@ -126,32 +123,35 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Categories Strip */}
+        {/* Категории */}
         <section className="py-8 border-y border-border/50 bg-muted/10 overflow-hidden">
           <div className="container mx-auto px-4 md:px-6">
-            <div className="flex overflow-x-auto pb-4 -mb-4 gap-3 snap-x" style={{ msOverflowStyle: "none", scrollbarWidth: "none" }}>
-              {CATEGORIES.map((category) => (
+            <div
+              className="flex overflow-x-auto pb-2 gap-3 snap-x"
+              style={{ msOverflowStyle: "none", scrollbarWidth: "none" }}
+            >
+              {CATEGORIES.map((cat, i) => (
                 <button
-                  key={category.name + category.href}
-                  onClick={() => setLocation(category.href)}
-                  className="flex-shrink-0 flex items-center gap-2 bg-background border border-border/60 hover:border-primary/50 hover:bg-primary/5 rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-300 snap-center group"
-                  data-testid={`btn-category-${category.name}`}
+                  key={i}
+                  onClick={() => setLocation(cat.href)}
+                  className="flex-shrink-0 flex items-center gap-2 bg-background border border-border/60 hover:border-primary/50 hover:bg-primary/5 rounded-full px-5 py-2.5 text-sm font-medium transition-all snap-center group"
+                  data-testid={`btn-category-${cat.name}`}
                 >
-                  <category.icon className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                  {category.name}
+                  <cat.icon className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  {cat.name}
                 </button>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Featured Devices */}
+        {/* Топ девайсы */}
         <section className="py-24 bg-background">
           <div className="container mx-auto px-4 md:px-6">
             <div className="flex flex-col md:flex-row items-end justify-between gap-4 mb-12">
               <div>
-                <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">Рекомендуем для вас</h2>
-                <p className="text-muted-foreground">Тщательно отобранные девайсы топ-уровня</p>
+                <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">Девайсы</h2>
+                <p className="text-muted-foreground">Топ-уровень для профессионалов</p>
               </div>
               <Button
                 variant="link"
@@ -165,7 +165,7 @@ export default function Home() {
             </div>
 
             {devicesLoading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div key={i} className="space-y-3">
                     <Skeleton className="aspect-square rounded-xl" />
@@ -174,25 +174,25 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+            ) : featuredDevices.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {featuredDevices.map((product, i) => (
                   <ProductCard key={product.id} product={product} index={i} />
                 ))}
               </div>
+            ) : (
+              <p className="text-muted-foreground text-center py-12">Нет девайсов</p>
             )}
           </div>
         </section>
 
-        {/* ERD Fashion Section */}
+        {/* ERD Fashion */}
         {(fashionLoading || featuredFashion.length > 0) && (
           <section className="py-24 bg-foreground text-background">
             <div className="container mx-auto px-4 md:px-6">
               <div className="flex flex-col md:flex-row items-end justify-between gap-4 mb-12">
                 <div>
-                  <p className="text-xs tracking-[0.3em] uppercase text-background/50 mb-2">
-                    Эксклюзивная коллекция
-                  </p>
+                  <p className="text-xs tracking-[0.3em] uppercase text-background/50 mb-2">Эксклюзивная коллекция</p>
                   <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">
                     ENFANTS RICHES DÉPRIMÉS
                   </h2>
@@ -211,11 +211,13 @@ export default function Home() {
 
               {fashionLoading ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                  {[1, 2, 3].map((i) => <Skeleton key={i} className="aspect-[3/4] rounded-xl bg-background/10" />)}
+                  {[1, 2, 3].map((i) => (
+                    <Skeleton key={i} className="aspect-[3/4] rounded-xl bg-background/10" />
+                  ))}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                  {featuredFashion.map((p, i) => (
+                  {featuredFashion.map((p) => (
                     <div
                       key={p.id}
                       className="group relative aspect-[3/4] rounded-xl overflow-hidden cursor-pointer"
@@ -242,13 +244,13 @@ export default function Home() {
           </section>
         )}
 
-        {/* User Ads Section */}
+        {/* Объявления пользователей */}
         <section className="py-24 bg-muted/20 border-t border-border/50">
           <div className="container mx-auto px-4 md:px-6">
             <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-4 mb-12">
               <div>
                 <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">Объявления пользователей</h2>
-                <p className="text-muted-foreground">Вторичный рынок проверенных девайсов</p>
+                <p className="text-muted-foreground">Вторичный рынок — проверенные б/у девайсы</p>
               </div>
               <Button className="rounded-full gap-2" data-testid="btn-post-ad">
                 <PlusCircle className="w-4 h-4" />
@@ -256,9 +258,9 @@ export default function Home() {
               </Button>
             </div>
 
-            {ads.length > 0 ? (
+            {userAds.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-                {ads.map((ad, i) => (
+                {userAds.map((ad, i) => (
                   <UserAdCard
                     key={ad.id}
                     id={String(ad.id)}
@@ -267,7 +269,14 @@ export default function Home() {
                     image={ad.imageUrl}
                     condition={ad.condition ?? "Б/У"}
                     sellerName={ad.sellerName ?? "Продавец"}
-                    sellerInitials={(ad.sellerName ?? "П").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
+                    sellerInitials={
+                      (ad.sellerName ?? "П")
+                        .split(" ")
+                        .map((w) => w[0] ?? "")
+                        .join("")
+                        .slice(0, 2)
+                        .toUpperCase()
+                    }
                     index={i}
                   />
                 ))}
@@ -277,19 +286,13 @@ export default function Home() {
                 {[
                   { id: "a1", name: "Wooting 60HE+", price: "18 000 ₽", image: "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?w=400&q=80", condition: "Отличное", sellerName: "Алексей С.", sellerInitials: "АС" },
                   { id: "a2", name: "Finalmouse Starlight Pro", price: "24 500 ₽", image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&q=80", condition: "Идеальное", sellerName: "Иван В.", sellerInitials: "ИВ" },
-                  { id: "a3", name: "Artisan Zero", price: "4 000 ₽", image: "https://images.unsplash.com/photo-1592840496694-26d035b52b48?w=400&q=80", condition: "Хорошее", sellerName: "Дмитрий М.", sellerInitials: "ДМ" },
+                  { id: "a3", name: "Artisan Zero SoftXL", price: "4 000 ₽", image: "https://images.unsplash.com/photo-1592840496694-26d035b52b48?w=400&q=80", condition: "Хорошее", sellerName: "Дмитрий М.", sellerInitials: "ДМ" },
                   { id: "a4", name: "Sennheiser HD 560S", price: "13 000 ₽", image: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400&q=80", condition: "Отличное", sellerName: "Мария К.", sellerInitials: "МК" },
                 ].map((ad, i) => (
                   <UserAdCard key={ad.id} {...ad} index={i} />
                 ))}
               </div>
             )}
-
-            <div className="mt-10 text-center">
-              <Button variant="outline" className="rounded-full px-8" data-testid="btn-all-ads">
-                Все объявления
-              </Button>
-            </div>
           </div>
         </section>
       </main>

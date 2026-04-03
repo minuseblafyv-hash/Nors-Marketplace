@@ -6,12 +6,15 @@ import { useListProducts } from "@workspace/api-client-react";
 import { motion } from "framer-motion";
 
 export default function Fashion() {
-  const { data: products, isLoading } = useListProducts({ params: { type: "fashion" } });
+  // Только type:fashion и НЕ б/у
+  const { data: allFashion, isLoading } = useListProducts({ type: "fashion" });
+  const products = (allFashion ?? []).filter((p) => !p.isUserAd);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
       <main className="flex-1 pt-32">
+        {/* Hero */}
         <section className="py-20 bg-foreground text-background">
           <div className="container mx-auto px-4 md:px-6 text-center">
             <motion.p
@@ -42,12 +45,13 @@ export default function Fashion() {
           </div>
         </section>
 
+        {/* Коллекция */}
         <section className="py-16">
           <div className="container mx-auto px-4 md:px-6">
             <div className="flex items-center justify-between mb-10">
               <h2 className="text-3xl font-bold">Коллекция</h2>
               <span className="text-muted-foreground text-sm">
-                {products ? `${products.length} товаров` : ""}
+                {!isLoading ? `${products.length} товаров` : ""}
               </span>
             </div>
 
@@ -61,7 +65,7 @@ export default function Fashion() {
                   </div>
                 ))}
               </div>
-            ) : products && products.length > 0 ? (
+            ) : products.length > 0 ? (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {products.map((product, i) => (
                   <ProductCard key={product.id} product={product} index={i} />
@@ -69,7 +73,7 @@ export default function Fashion() {
               </div>
             ) : (
               <div className="text-center py-20 text-muted-foreground">
-                <p className="text-lg">Товары не найдены</p>
+                <p className="text-lg">Коллекция скоро появится</p>
               </div>
             )}
           </div>
