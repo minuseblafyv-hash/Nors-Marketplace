@@ -49,7 +49,7 @@ export default function Checkout() {
     paymentMethodId: 0,
   });
 
-  const { data: cartItems } = useGetCart({ params: { sessionId } }, { query: { enabled: !!sessionId } });
+  const { data: cartItems } = useGetCart({ sessionId }, { query: { enabled: !!sessionId } });
   const { data: paymentMethods } = useListPaymentMethods();
   const createOrder = useCreateOrder();
   const clearCart = useClearCart();
@@ -102,7 +102,7 @@ export default function Checkout() {
         onSuccess: (order) => {
           clearCart.mutate({ params: { sessionId } }, {
             onSuccess: () => {
-              queryClient.invalidateQueries({ queryKey: getGetCartQueryKey({ params: { sessionId } }) });
+              queryClient.invalidateQueries({ queryKey: getGetCartQueryKey({ sessionId }) });
               refetchCart();
               localStorage.setItem("nors_last_order_id", String(order.id));
               setLocation("/order-success");

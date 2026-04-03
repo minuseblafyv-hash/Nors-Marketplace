@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
-import { useListOrders, useUpdateOrder, getListOrdersQueryKey } from "@workspace/api-client-react";
+import { useListOrders, useUpdateOrderStatus, getListOrdersQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Eye } from "lucide-react";
@@ -28,16 +28,16 @@ function statusColor(v: string) {
 }
 
 function AdminOrdersInner() {
-  const { data: orders, isLoading } = useListOrders({}, { query: { refetchInterval: 15000 } });
-  const updateOrder = useUpdateOrder();
+  const { data: orders, isLoading } = useListOrders({ query: { refetchInterval: 15000 } });
+  const updateOrderStatus = useUpdateOrderStatus();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [viewOrder, setViewOrder] = useState<NonNullable<typeof orders>[number] | null>(null);
 
   function handleStatus(id: number, status: string) {
-    updateOrder.mutate({ id, data: { status } }, {
+    updateOrderStatus.mutate({ id, data: { status } }, {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: getListOrdersQueryKey({}) });
+        queryClient.invalidateQueries({ queryKey: getListOrdersQueryKey() });
         toast({ title: "Статус обновлён" });
       },
     });

@@ -17,7 +17,7 @@ export default function Cart() {
   const queryClient = useQueryClient();
 
   const { data: cartItems, isLoading } = useGetCart(
-    { params: { sessionId } },
+    { sessionId },
     { query: { enabled: !!sessionId } }
   );
 
@@ -26,7 +26,7 @@ export default function Cart() {
   const clearCart = useClearCart();
 
   function invalidate() {
-    queryClient.invalidateQueries({ queryKey: getGetCartQueryKey({ params: { sessionId } }) });
+    queryClient.invalidateQueries({ queryKey: getGetCartQueryKey({ sessionId }) });
     refetchCart();
   }
 

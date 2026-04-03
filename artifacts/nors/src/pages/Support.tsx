@@ -16,7 +16,7 @@ export default function Support() {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const { data: messages } = useGetSupportMessages(
-    { params: { sessionId } },
+    { sessionId },
     { query: { enabled: !!sessionId, refetchInterval: 3000 } }
   );
 
@@ -33,7 +33,7 @@ export default function Support() {
       { data: { sessionId, content, sender: "user" } },
       {
         onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getGetSupportMessagesQueryKey({ params: { sessionId } }) });
+          queryClient.invalidateQueries({ queryKey: getGetSupportMessagesQueryKey({ sessionId }) });
           setText("");
         },
       }

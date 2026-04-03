@@ -41,7 +41,7 @@ export function ProductCard({ product, index = 0 }: { product: ProductItem; inde
       { data: { sessionId, productId: product.id, quantity: 1 } },
       {
         onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getGetCartQueryKey({ params: { sessionId } }) });
+          queryClient.invalidateQueries({ queryKey: getGetCartQueryKey({ sessionId }) });
           refetchCart();
           toast({ title: "Добавлено в корзину", description: product.name });
         },

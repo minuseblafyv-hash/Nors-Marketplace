@@ -18,7 +18,7 @@ function ChatPane({ sessionId }: { sessionId: string }) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const { data: messages } = useGetSupportMessages(
-    { params: { sessionId } },
+    { sessionId },
     { query: { enabled: !!sessionId, refetchInterval: 3000 } }
   );
 
@@ -35,7 +35,7 @@ function ChatPane({ sessionId }: { sessionId: string }) {
       { data: { sessionId, content, sender: "admin" } },
       {
         onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getGetSupportMessagesQueryKey({ params: { sessionId } }) });
+          queryClient.invalidateQueries({ queryKey: getGetSupportMessagesQueryKey({ sessionId }) });
           queryClient.invalidateQueries({ queryKey: getListSupportSessionsQueryKey() });
           setText("");
         },
@@ -87,7 +87,7 @@ function ChatPane({ sessionId }: { sessionId: string }) {
 }
 
 function AdminSupportInner() {
-  const { data: sessions } = useListSupportSessions({}, { query: { refetchInterval: 5000 } });
+  const { data: sessions } = useListSupportSessions({ query: { refetchInterval: 5000 } });
   const [activeSession, setActiveSession] = useState<string | null>(null);
 
   useEffect(() => {

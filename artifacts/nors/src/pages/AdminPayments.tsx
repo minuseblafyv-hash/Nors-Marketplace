@@ -22,7 +22,7 @@ type PmForm = { name: string; type: string; details: string; instructions: strin
 const defaultForm: PmForm = { name: "", type: "card", details: "", instructions: "", isActive: true };
 
 function AdminPaymentsInner() {
-  const { data: methods, isLoading } = useListPaymentMethods({}, { query: {} });
+  const { data: methods, isLoading } = useListPaymentMethods();
   const createPm = useCreatePaymentMethod();
   const updatePm = useUpdatePaymentMethod();
   const deletePm = useDeletePaymentMethod();
@@ -33,7 +33,7 @@ function AdminPaymentsInner() {
   const [form, setForm] = useState<PmForm>(defaultForm);
 
   function invalidate() {
-    queryClient.invalidateQueries({ queryKey: getListPaymentMethodsQueryKey({}) });
+    queryClient.invalidateQueries({ queryKey: getListPaymentMethodsQueryKey() });
   }
 
   function openCreate() {

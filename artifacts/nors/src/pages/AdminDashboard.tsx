@@ -26,10 +26,7 @@ function StatsCard({ icon: Icon, label, value, color }: {
 }
 
 function AdminDashboardInner() {
-  const { data: stats } = useGetAdminStats(
-    {},
-    { query: { refetchInterval: 15000 } }
-  );
+  const { data: stats } = useGetAdminStats({ query: { refetchInterval: 15000 } });
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">

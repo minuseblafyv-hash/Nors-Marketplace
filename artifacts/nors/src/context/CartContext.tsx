@@ -26,7 +26,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [sessionId] = useState<string>(getOrCreateSessionId);
 
   const { data: cartItems, refetch } = useGetCart(
-    { params: { sessionId } },
+    { sessionId },
     { query: { enabled: !!sessionId, refetchInterval: 10000 } }
   );
 
